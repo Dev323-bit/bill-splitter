@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>Bill Splitter</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app">
+        <header class="topbar">
+            <div>
+                <h1>Bill Splitter</h1>
+                <p class="subtitle">Local-first expense splitting with exact minimum-transfer settlement.</p>
+            </div>
+            <div class="header-actions">
+                <select id="currencySelect" aria-label="Currency">
+                    <option value="INR">INR (₹)</option>
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                    <option value="JPY">JPY (¥)</option>
+                    <option value="KWD">KWD (د.ك)</option>
+                </select>
+                <button type="button" class="btn-ghost" id="loadSampleBtn">Load sample</button>
+                <button type="button" class="btn-ghost" id="exportBtn">Export JSON</button>
+                <button type="button" class="btn-ghost" id="importBtn">Import</button>
+                <input type="file" id="importFile" accept="application/json,.json" hidden>
+                <button type="button" class="btn-ghost" id="shareBtn">Copy link</button>
+                <button type="button" class="btn-ghost danger" id="clearAllBtn">Clear</button>
+            </div>
+        </header>
+
+        <main class="workspace">
+            <section class="panel" aria-label="Participants and expenses">
+                <div class="block">
+                    <div class="section-head">
+                        <h2>Participants</h2>
+                        <span class="meta" id="participantCount">0 people</span>
+                    </div>
+                    <form id="participantForm" class="inline-form" autocomplete="off">
+                        <input type="text" id="participantName" placeholder="Add friend name" maxlength="32"
+                            aria-label="Friend name" required>
+                        <button type="submit" class="btn-secondary">Add</button>
+                    </form>
+                    <div id="participantsList" class="chips" role="list"></div>
+                </div>
+
+                <div class="block">
+                    <div class="section-head">
+                        <h2 id="expenseFormTitle">Add Expense</h2>
+                        <button type="button" class="link-btn hidden" id="cancelEditBtn">Cancel edit</button>
+                    </div>
+                    <form id="expenseForm" class="stack" autocomplete="off">
+                        <label class="field">
+                            <span>Description</span>
+                            <input type="text" id="expTitle" placeholder="e.g., Dinner, Cab, Groceries" maxlength="60"
+                                required>
+                        </label>
+
+                        <div class="two-col">
+                            <label class="field">
+                                <span id="amountLabel">Amount</span>
+                                <input type="number" id="expAmount" min="0" step="0.01" inputmode="decimal"
+                                    placeholder="0.00" required>
+                            </label>
+
+                            <label class="field">
+                                <span>Paid by</span>
+                                <select id="expPayer" required></select>
+                            </label>
+                        </div>
+
+                        <div class="field">
+                            <div class="section-head">
+                                <span>Split mode</span>
+                                <button type="button" class="link-btn" id="toggleAllBtn">Select all</button>
+                            </div>
+                            <div class="segmented" role="radiogroup" aria-label="Split mode">
+                                <button type="button" class="seg-btn active" data-mode="equal" aria-checked="true"
+                                    role="radio">Equal</button>
+                                <button type="button" class="seg-btn" data-mode="exact" aria-checked="false"
+                                    role="radio">Exact</button>
+                                <button type="button" class="seg-btn" data-mode="percent" aria-checked="false"
+                                    role="radio">%</button>
+                                <button type="button" class="seg-btn" data-mode="shares" aria-checked="false"
+                                    role="radio">Shares</button>
+                            </div>
+                        </div>
+
+                        <div id="splitEditor" class="split-editor"></div>
+                        <p id="splitHint" class="hint" aria-live="polite"></p>
+
+                        <button type="submit" class="btn-primary" id="saveExpenseBtn">Add expense</button>
+                    </form>
+                </div>
+
+                <div class="block">
+                    <div class="section-head">
+                        <h2>Activity</h2>
+                        <span class="badge nums" id="totalSpendBadge">₹0.00</span>
+                    </div>
+                    <ul id="expenseList" class="item-list"></ul>
+                </div>
+            </section>
+
+            <aside class="panel sticky-panel" aria-label="Balances and settlements">
+                <div class="block">
+                    <div class="section-head">
+                        <div>
+                            <h2>Who Pays Whom</h2>
+                            <p class="meta" id="solverMeta">Exact solver active</p>
+                        </div>
+                        <div class="inline-actions">
+                            <label class="toggle">
+                                <input type="checkbox" id="simplifyToggle" checked>
+                                <span>Simplify</span>
+                            </label>
+                            <button type="button" class="btn-ghost" id="copySummaryBtn">Copy</button>
+                        </div>
+                    </div>
+                    <ul id="settlementsList" class="item-list"></ul>
+                </div>
+
+                <div class="block">
+                    <h2>Net Balances</h2>
+                    <div id="balancesList" class="balance-table"></div>
+                </div>
+
+                <div class="block" id="recordedBlock">
+                    <div class="section-head">
+                        <h2>Recorded Settlements</h2>
+                        <span class="meta" id="recordedCount">0</span>
+                    </div>
+                    <ul id="recordedList" class="item-list"></ul>
+                </div>
+
+                <p id="statusMsg" class="status" role="status" aria-live="polite"></p>
+            </aside>
+        </main>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite">
+        <span id="toastText"></span>
+        <button type="button" class="link-btn" id="undoBtn">Undo</button>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
